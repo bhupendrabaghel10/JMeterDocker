@@ -31,7 +31,7 @@ jobs:
 
     - name: Run JMeter Test
       run: |
-        docker run --rm -v ${{ github.workspace }}/jmeter:/test --network host my-jmeter:5.6.3 jmeter -n -t /test/S01_BlazeDemo_HomePage.jmx -l /test/results/results.jtl
+        docker run --rm -v ${{ github.workspace }}/jmeter:/test --network host my-jmeter:5.6.3 -n -t /test/S01_BlazeDemo_HomePage.jmx -l /test/results/results.jtl
 
     - name: Wait for Metrics
       run: sleep 60
