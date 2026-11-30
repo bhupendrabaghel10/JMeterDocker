@@ -1,1 +1,1 @@
-FROM justb4/jmeter:5.6.3
+FROM justb4/jmeter:latest
