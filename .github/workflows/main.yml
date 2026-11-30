@@ -1,0 +1,74 @@
+name: Performance Test
+
+on:
+
+  workflow_dispatch:
+
+  schedule:
+    - cron: '0 2 * * *'
+
+jobs:
+
+  load-test:
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Start Containers
+      run: |
+        docker compose -f docker/docker-compose.yml up -d
+
+    - name: Wait for Services
+      run: sleep 30
+
+    - name: Build JMeter Image
+      run: |
+        docker build -t my-jmeter:5.6.3 .
+
+    - name: Run JMeter Test
+      run: |
+        docker run --rm \
+        -v ${{ github.workspace }}/jmeter:/test \
+        --network host \
+        my-jmeter:5.6.3 \
+        jmeter \
+        -n \
+        -t /test/S01_BlazeDemo_HomePage.jmx \
+        -l /test/results/results.jtl
+
+    - name: Wait for Metrics
+      run: sleep 60
+
+    - name: Setup Node
+      uses: actions/setup-node@v4
+      with:
+        node-version: 20
+
+    - name: Install Playwright
+      run: |
+        cd playwright
+        npm ci
+        npx playwright install --with-deps
+
+    - name: Capture Grafana Dashboard
+      run: |
+        cd playwright
+        npx ts-node capture-dashboard.ts
+
+    - name: Upload JMeter Results
+      uses: actions/upload-artifact@v4
+      with:
+        name: jmeter-results
+        path: |
+          jmeter/results
+
+    - name: Upload Grafana Screenshots
+      uses: actions/upload-artifact@v4
+      with:
+        name: grafana-screenshots
+        path: |
+          playwright/screenshots
