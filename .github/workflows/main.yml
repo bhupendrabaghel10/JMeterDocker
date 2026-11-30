@@ -72,3 +72,4 @@ jobs:
         name: grafana-screenshots
         path: |
           playwright/screenshots
+          playwright/performance-results.html
