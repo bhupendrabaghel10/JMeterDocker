@@ -44,7 +44,7 @@ jobs:
     - name: Install Playwright
       run: |
         cd playwright
-        npm ci
+        npm install
         npx playwright install --with-deps
 
     - name: Capture Grafana Dashboard
